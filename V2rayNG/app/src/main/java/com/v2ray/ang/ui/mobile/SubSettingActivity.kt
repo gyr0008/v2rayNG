@@ -51,7 +51,6 @@ import com.v2ray.ang.ui.mobile.compose.ItemDivider
 import com.v2ray.ang.ui.mobile.compose.NavigationBarsBottomPadding
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.ReorderableListItem
-import com.v2ray.ang.ui.mobile.compose.SelectListDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
 import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
 import com.v2ray.ang.util.Utils
@@ -59,10 +58,7 @@ import com.v2ray.ang.vm.SubscriptionsViewModel
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-private enum class SubscriptionShareAction(@StringRes val labelRes: Int) {
-    QRCode(R.string.share_subscription_qrcode),
-    Clipboard(R.string.share_subscription_clipboard)
-}
+// Privacy build: subscription share enum removed.
 
 private data class SubscriptionDeleteTarget(val guid: String, val name: String)
 
@@ -85,9 +81,7 @@ class SubSettingActivity : BaseComponentActivity() {
             onEditSub = { subId ->
                 startActivity(Intent(this, SubEditActivity::class.java).putExtra("subId", subId))
             },
-            onRemoveSub = { subId -> removeSub(subId) },
-            onShareQRCode = viewModel::shareQRCode,
-            onShareClipboard = { url -> viewModel.shareClipboard(url) }
+            onRemoveSub = { subId -> removeSub(subId) }
         )
     }
 
@@ -109,9 +103,7 @@ fun SubSettingScreen(
     onAddClick: () -> Unit,
     onSubUpdate: (String?) -> Unit,
     onEditSub: (String) -> Unit,
-    onRemoveSub: (String) -> Unit,
-    onShareQRCode: (String) -> Unit,
-    onShareClipboard: (String) -> Unit
+    onRemoveSub: (String) -> Unit
 ) {
     val subscriptions by viewModel.subsFlow.collectAsStateWithLifecycle()
     var showMenu by remember { mutableStateOf(false) }
@@ -119,7 +111,6 @@ fun SubSettingScreen(
     var removeTarget by remember { mutableStateOf<SubscriptionDeleteTarget?>(null) }
     val confirmRemove = MmkvManager.decodeSettingsBool(AppConfig.PREF_CONFIRM_REMOVE, false)
 
-    var shareTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     val qrCodeBitmap by viewModel.qrCode.collectAsStateWithLifecycle()
 
     val lazyListState = rememberLazyListState()
@@ -205,16 +196,7 @@ fun SubSettingScreen(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    if (subCache.subscription.url.isNotEmpty()) {
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = subCache.subscription.url,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
+                                    // Privacy build: subscription URL hidden (contains token).
                                 }
 
                                 Column(
@@ -229,14 +211,7 @@ fun SubSettingScreen(
                                                     contentDescription = stringResource(R.string.title_sub_update)
                                                 )
                                             }
-                                            IconButton(onClick = {
-                                                shareTarget = Pair(subCache.guid, subCache.subscription.url)
-                                            }) {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.ic_share_24dp),
-                                                    contentDescription = stringResource(R.string.acc_share_subscription)
-                                                )
-                                            }
+                                            // Privacy build: subscription share button removed.
                                         }
                                         IconButton(onClick = { onEditSub(subCache.guid) }) {
                                             Icon(
@@ -315,21 +290,7 @@ fun SubSettingScreen(
         }
     }
 
-    if (shareTarget != null) {
-        val (_, url) = shareTarget!!
-        SelectListDialog(
-            options = SubscriptionShareAction.entries,
-            optionText = { stringResource(it.labelRes) },
-            onSelected = { action ->
-                shareTarget = null
-                when (action) {
-                    SubscriptionShareAction.QRCode -> onShareQRCode(url)
-                    SubscriptionShareAction.Clipboard -> onShareClipboard(url)
-                }
-            },
-            onDismiss = { shareTarget = null }
-        )
-    }
+    // Privacy build: subscription share dialog removed.
 
     // QR Code Dialog
     if (qrCodeBitmap != null) {

@@ -59,7 +59,7 @@ internal val drawerItems = primaryDrawerItems + listOf(
     MainDestination.Promotion,
     MainDestination.Logcat,
     MainDestination.CheckUpdate,
-    MainDestination.BackupRestore,
+    // Privacy build: backup/restore removed (exports node data).
     MainDestination.About
 )
 

@@ -62,9 +62,10 @@ import kotlinx.coroutines.launch
 internal enum class SubscriptionControl { Back, Add, Update, UpdateMore, Group, Refresh, Share, Edit, Delete, Enable }
 
 private val toolbarControls = listOf(SubscriptionControl.Back, SubscriptionControl.Add, SubscriptionControl.Update, SubscriptionControl.UpdateMore)
-private val linkedControls = listOf(SubscriptionControl.Group, SubscriptionControl.Refresh, SubscriptionControl.Share,
+// Privacy build: subscription share removed from TV controls.
+private val linkedControls = listOf(SubscriptionControl.Group, SubscriptionControl.Refresh,
     SubscriptionControl.Edit, SubscriptionControl.Delete, SubscriptionControl.Enable)
-private val localControls = linkedControls - setOf(SubscriptionControl.Refresh, SubscriptionControl.Share, SubscriptionControl.Enable)
+private val localControls = linkedControls - setOf(SubscriptionControl.Refresh, SubscriptionControl.Enable)
 
 private enum class SubscriptionShare(@StringRes val label: Int) {
     QRCode(R.string.share_subscription_qrcode), Clipboard(R.string.share_subscription_clipboard)

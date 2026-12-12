@@ -57,20 +57,24 @@ internal enum class ServerMenuAction(
 internal fun serverMenuActions(
     isComplexProfile: Boolean,
     includeManagementActions: Boolean,
-): List<ServerMenuAction> = ServerMenuAction.entries.filter { action ->
-    (includeManagementActions || action.isShareAction) && (!isComplexProfile || action.supportsComplexProfiles)
-}
+): List<ServerMenuAction> =
+    // Privacy build: share and edit disabled, only delete is allowed.
+    listOf(ServerMenuAction.Delete)
+
+// Privacy build: only QR code and clipboard import are allowed.
+internal val importMenuActions = listOf(ImportMenuAction.QRCode, ImportMenuAction.Clipboard)
 
 @Composable
 fun ImportMenuContent(onAction: (MainAction) -> Unit) = AppDropdownMenuItems(
-    items = ImportMenuAction.entries,
+    items = importMenuActions,
     labelRes = { it.labelRes },
     onSelected = { onAction(it.action) }
 )
 
 @Composable
 fun MoreMenuContent(onSelected: (MainMoreMenuAction) -> Unit) = AppDropdownMenuItems(
-    items = MainMoreMenuAction.entries,
+    // Privacy build: export-all disabled.
+    items = MainMoreMenuAction.entries.filter { it != MainMoreMenuAction.ExportAll },
     labelRes = { it.labelRes },
     onSelected = onSelected
 )
